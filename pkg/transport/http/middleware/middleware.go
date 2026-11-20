@@ -3,6 +3,7 @@ package middleware
 import (
 	"context"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/dockloud/user-auth/pkg/infrastructure/verifier"
@@ -10,11 +11,20 @@ import (
 
 type contextKey struct{}
 
-func UserAuthMiddleware(verifier *verifier.Verifier) func(http.Handler) http.Handler {
+func isPublicRoute(r *http.Request, routes []string) bool {
+	if slices.Contains(routes, r.URL.Path) ||
+		slices.ContainsFunc(
+			routes,
+			func(s string) bool { return strings.HasPrefix(r.URL.Path, s) }) {
+		return true
+	}
+	return false
+}
+
+func UserAuthMiddleware(verifier *verifier.Verifier, publicRoutes ...string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			path := r.URL.Path
-			if strings.HasSuffix(path, "/register") || strings.HasSuffix(path, "/login") {
+			if isPublicRoute(r, publicRoutes) {
 				next.ServeHTTP(w, r)
 				return
 			}
