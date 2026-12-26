@@ -33,13 +33,13 @@ func UserAuthMiddleware(verifier *verifier.Verifier, publicRoutes ...string) fun
 			parts := strings.Fields(header) // ["Bearer", "auth_token_here"]
 
 			if len(parts) != 2 || parts[0] != "Bearer" {
-				http.Error(w, "Unaithorized", http.StatusUnauthorized)
+				http.Error(w, "Unauthorized", http.StatusUnauthorized)
 				return
 			}
 
 			uid, err := verifier.Verify(parts[1])
 			if err != nil {
-				http.Error(w, "Unaithorized", http.StatusUnauthorized)
+				http.Error(w, "Unauthorized", http.StatusUnauthorized)
 				return
 			}
 
